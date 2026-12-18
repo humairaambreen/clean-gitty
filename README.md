@@ -12,9 +12,14 @@ Builds are on the [Releases page](../../releases/latest).
 
 | System | File | Notes |
 | --- | --- | --- |
-| macOS (Apple Silicon) | `Clean-Gitty-macos-arm64.zip` | Unzip and drag to Applications. It isn't signed, so the first time, right-click and choose Open. |
-| Windows 10/11, 64-bit | `Clean-Gitty-windows-x64.zip` | Unzip and run `clean-gitty.exe`. |
+| macOS (Apple Silicon) | `Clean-Gitty-macos-arm64.dmg` | Open it and drag Clean Gitty onto Applications. See the note below for the first launch. |
+| Windows 10/11, 64-bit | `Clean-Gitty-windows-x64-setup.exe` | Run the installer. There's also a plain `.zip` with just the exe. |
 | Linux, 64-bit | `Clean-Gitty-linux-x64.tar.gz` | Extract and run `./clean-gitty`. Needs Vulkan and Wayland or X11. |
+
+The app isn't signed with a paid developer certificate, so both systems warn you the first time.
+
+- **macOS:** open the app once, dismiss the warning, then go to System Settings, Privacy & Security, scroll down and press **Open Anyway**. If you'd rather skip that, run `xattr -dr com.apple.quarantine "/Applications/Clean Gitty.app"` once.
+- **Windows:** on the SmartScreen prompt, press **More info**, then **Run anyway**.
 
 You need [Git](https://git-scm.com) installed. The Windows and Linux builds come from GitHub Actions and haven't been tested on real machines yet, so open an issue if something is broken.
 
@@ -128,7 +133,7 @@ You need [Rust](https://rustup.rs) and Git. The toolchain is pinned in `rust-too
 cargo run --release
 ```
 
-- macOS: the Command Line Tools are enough. `sh scripts/bundle.sh` builds `target/Clean Gitty.app`.
+- macOS: the Command Line Tools are enough. `sh scripts/bundle.sh` builds `target/Clean Gitty.app`, and `sh scripts/dmg.sh` wraps it in a disk image.
 - Windows: MSVC toolchain.
 - Linux: the usual GPUI packages (Vulkan, Wayland/X11, libxkbcommon, fontconfig).
 

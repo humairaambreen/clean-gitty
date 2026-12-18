@@ -22,4 +22,6 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
+# Ad-hoc signature. Without any signature, Apple Silicon Macs refuse the app outright.
+codesign --force --deep --sign - "$APP"
 echo "Built $APP"

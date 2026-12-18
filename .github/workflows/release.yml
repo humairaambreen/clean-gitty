@@ -46,7 +46,7 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           sh scripts/bundle.sh
-          ditto -c -k --keepParent "target/Clean Gitty.app" "Clean-Gitty-${{ matrix.name }}.zip"
+          sh scripts/dmg.sh "Clean-Gitty-${{ matrix.name }}.dmg"
 
       - name: Package (Windows)
         if: runner.os == 'Windows'
