@@ -1,12 +1,8 @@
 # Clean Gitty
 
-A desktop app for Git and GitHub, written in Rust. It draws your repository as a branch map, and you can switch between GitHub accounts per project.
+A desktop app for Git and GitHub, written in Rust, all under 25 MB. It draws your repository as a branch map, and you can switch between GitHub accounts per project.
 
-<video src="https://github.com/humairaambreen/clean-gitty/raw/main/promo/clean-gitty-promo.webm" poster="docs/img/map.jpg" controls muted loop width="100%"></video>
-
-Full quality: [`clean-gitty-promo.mp4`](promo/clean-gitty-promo.mp4) (21 MB) or [`.webm`](promo/clean-gitty-promo.webm) (12 MB).
-
-The app is under 25 MB.
+<a href="promo/clean-gitty-promo.mp4"><img src="docs/img/play.jpg" alt="Watch the demo" width="100%"></a>
 
 ## Download
 
