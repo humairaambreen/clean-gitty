@@ -2,9 +2,9 @@
 
 A desktop app for Git and GitHub, written in Rust. It draws your repository as a branch map, and you can switch between GitHub accounts per project.
 
-<video src="promo/clean-gitty-promo.mp4" controls muted width="100%"></video>
+[![Clean Gitty demo](docs/img/preview.gif)](promo/clean-gitty-promo.mp4)
 
-If the video doesn't play here, it's at [`promo/clean-gitty-promo.mp4`](promo/clean-gitty-promo.mp4). Everything in it is dummy data.
+Click the preview for the full-quality video.
 
 The app is under 25 MB.
 
@@ -32,6 +32,8 @@ In Clean Gitty you add as many accounts as you want and choose which one each pr
 - "Pick automatically" uses the account that owns the repo.
 - Add accounts by pasting a token, or import everything you're signed into with the GitHub CLI (`gh auth login`). Imported accounts are read from `gh`, so there's no keychain prompt.
 
+<img src="docs/img/profiles.jpg" alt="The profile menu" width="760">
+
 ## What it does
 
 **Branch map**
@@ -42,6 +44,8 @@ In Clean Gitty you add as many accounts as you want and choose which one each pr
 - A light wave runs along the latest pushed work.
 - "Show on map" on commit cards, branch cards and the sidebar branch rows scrolls to that spot and highlights it.
 
+<img src="docs/img/map.jpg" alt="The branch map" width="760">
+
 **Committing and pushing**
 - Lists every changed file with a +/- bar and totals.
 - Suggests a commit message ("Update README.md, capture.md and 8 more"). If you leave the box empty it commits with the suggestion. The suggestions are rule-based, with no AI and nothing sent anywhere.
@@ -51,10 +55,14 @@ In Clean Gitty you add as many accounts as you want and choose which one each pr
 - Stash changes when switching branches would overwrite your work.
 - Commit notes get light formatting: title, `code`, links, bullets and trailers such as `Co-authored-by`.
 
+<img src="docs/img/message.jpg" alt="Changed files and the commit box" width="760">
+
 **Commit and branch cards**
 - Click a commit for its author, time, full message, short hash with a copy button, and each file it changed.
 - Branch cards show how far ahead the branch is.
 - The header and buttons stay fixed and only the list scrolls.
+
+<img src="docs/img/commit.jpg" alt="A commit card" width="760">
 
 **Pull requests**
 - Listed in the sidebar with a status dot for open, draft, merged and closed.
@@ -64,16 +72,22 @@ In Clean Gitty you add as many accounts as you want and choose which one each pr
 - Close and reopen.
 - Check out the branch, show it on the map, or open it in the browser.
 
+<img src="docs/img/pr.jpg" alt="A pull request card" width="760">
+
 **Issues**
 - Create an issue with the + next to Issues.
 - Add or remove labels from the repo's real label list.
 - Assign people from the repo's real assignee list.
 - Edit the title and description, comment, close and reopen.
 
+<img src="docs/img/issue.jpg" alt="An issue card with labels" width="760">
+
 **Sidebar**
 - Activity: commits over the last 30 days.
 - People: everyone who has committed, with a small activity line.
 - Pull requests, Issues and Branches, a few of each, with "View all" to expand.
+
+<img src="docs/img/sidebar.jpg" alt="The activity sidebar" width="760">
 
 **Projects**
 - Add several repositories and switch between them from the panel on the left.
