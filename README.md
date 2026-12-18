@@ -2,7 +2,9 @@
 
 A desktop app for Git and GitHub, written in Rust, all under 25 MB. It draws your repository as a branch map, and you can switch between GitHub accounts per project.
 
-<a href="promo/clean-gitty-promo.mp4"><img src="docs/img/play.jpg" alt="Watch the demo" width="100%"></a>
+<a href="promo/clean-gitty-promo-small.mp4"><img src="docs/img/play.jpg" alt="Watch the demo" width="100%"></a>
+
+[Full-quality version](promo/clean-gitty-promo.mp4)
 
 ## Download
 
