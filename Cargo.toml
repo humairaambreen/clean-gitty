@@ -32,8 +32,10 @@ opt-level = 1
 opt-level = 3
 
 [profile.release]
-lto = "thin"
-codegen-units = 4
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"
 
 # GPUI with real backdrop blur (sonorahq/gpui, same 0.3.0 API plus `backdrop_blur`).
 # Pinned to one commit. Delete this block to go back to upstream GPUI.
