@@ -1,0 +1,182 @@
+[
+{
+"t": 0,
+"do": "flash"
+},
+{
+"t": 0.4,
+"do": "redraw"
+},
+{
+"t": 12.3,
+"do": "commit",
+"q": "Register a global shortcut",
+"x": 902,
+"y": 333
+},
+{
+"t": 15.1,
+"do": "show_map",
+"kind": "commit",
+"q": "Register a global shortcut"
+},
+{
+"t": 15.2,
+"do": "close_pop"
+},
+{
+"t": 18.3,
+"do": "scroll_page",
+"to": -1,
+"dur": 1.2
+},
+{
+"t": 19.8,
+"do": "suggest"
+},
+{
+"t": 21.8,
+"do": "commit_now"
+},
+{
+"t": 23.5,
+"do": "push"
+},
+{
+"t": 24.3,
+"do": "scroll_page",
+"to": 0,
+"dur": 0.9
+},
+{
+"t": 25.0,
+"do": "right",
+"on": true
+},
+{
+"t": 26.5,
+"do": "pull",
+"n": 41,
+"x": 1100,
+"y": 300
+},
+{
+"t": 28.5,
+"do": "approve",
+"n": 41
+},
+{
+"t": 29.8,
+"do": "merge",
+"n": 41,
+"method": "squash"
+},
+{
+"t": 31.3,
+"do": "merge",
+"n": 41,
+"method": "squash"
+},
+{
+"t": 32.1,
+"do": "close_pop"
+},
+{
+"t": 32.5,
+"do": "new_issue"
+},
+{
+"t": 32.8,
+"do": "type",
+"target": "title",
+"text": "Export fails on very long notes",
+"cps": 45
+},
+{
+"t": 33.6,
+"do": "type",
+"target": "body",
+"text": "Notes above 10,000 words fail.",
+"cps": 50
+},
+{
+"t": 34.5,
+"do": "create_issue"
+},
+{
+"t": 34.8,
+"do": "scroll_panel",
+"to": -1,
+"dur": 0.5
+},
+{
+"t": 35.5,
+"do": "issue",
+"n": 44,
+"x": 1100,
+"y": 300
+},
+{
+"t": 36.0,
+"do": "label_edit"
+},
+{
+"t": 36.4,
+"do": "toggle_label",
+"n": 44,
+"name": "design",
+"color": "7057ff"
+},
+{
+"t": 36.9,
+"do": "label_edit"
+},
+{
+"t": 37.1,
+"do": "assign_edit"
+},
+{
+"t": 37.6,
+"do": "toggle_assignee",
+"n": 44,
+"login": "kai-tanaka"
+},
+{
+"t": 38.0,
+"do": "assign_edit"
+},
+{
+"t": 38.4,
+"do": "close_issue",
+"n": 44
+},
+{
+"t": 38.9,
+"do": "close_pop"
+},
+{
+"t": 39.2,
+"do": "right",
+"on": false
+},
+{
+"t": 39.5,
+"do": "account_menu",
+"on": true
+},
+{
+"t": 41.8,
+"do": "pick_account",
+"login": "nova-studio"
+},
+{
+"t": 44.7,
+"do": "theme",
+"mode": "light"
+},
+{
+"t": 47.1,
+"do": "theme",
+"mode": "dark"
+}
+]
