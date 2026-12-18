@@ -1,3 +1,5 @@
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 //! Clean Gitty — a calm, clear GitHub app.
 
 mod app;

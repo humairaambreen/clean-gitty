@@ -516,11 +516,34 @@ const ROW: f32 = 52.;
 const LEFT_W: f32 = 272.;
 const RIGHT_W: f32 = 304.;
 
+/// macOS: room for the traffic lights on the left. Elsewhere: room for our own
+/// minimize / maximize / close buttons on the right (the window has no native frame).
+const LEFT_INSET: f32 = if cfg!(target_os = "macos") { 84. } else { 12. };
+const WIN_CTRL_W: f32 = if cfg!(target_os = "macos") { 0. } else { 3. * 46. };
+
 fn left_toggle_rect() -> Rect {
-    Rect { x: 84., y: 11., w: 30., h: 30. }
+    Rect { x: LEFT_INSET, y: 11., w: 30., h: 30. }
 }
 fn right_toggle_rect(vw: f32) -> Rect {
-    Rect { x: vw - 12. - 30., y: 11., w: 30., h: 30. }
+    Rect { x: vw - 12. - 30. - WIN_CTRL_W, y: 11., w: 30., h: 30. }
+}
+
+/// One caption button. The window control area makes Windows treat it as the real thing
+/// (hover, click, snap layouts); the hit test is answered by the OS, not a click handler.
+#[cfg(not(target_os = "macos"))]
+fn caption_button(id: &'static str, icon_name: &str, area: gpui::WindowControlArea, danger: bool, t: &Theme) -> impl IntoElement {
+    let tt = *t;
+    div()
+        .id(id)
+        .window_control_area(area)
+        .w(px(46.))
+        .h_full()
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .hover(move |s| if danger { s.bg(gpui::hsla(0., 0.8, 0.5, 1.)) } else { s.bg(tt.wash) })
+        .child(icon(icon_name, 15., t.ink_2))
 }
 
 impl Render for CleanGitty {
@@ -631,13 +654,15 @@ impl CleanGitty {
             .w_full()
             .h(px(TOP))
             .child(top_blur(t))
-            .child(div().absolute().top_0().left_0().size_full().window_control_area(gpui::WindowControlArea::Drag))
+            .when(cfg!(target_os = "macos"), |d| {
+                d.child(div().absolute().top_0().left_0().size_full().window_control_area(gpui::WindowControlArea::Drag))
+            })
             .child(
                 div()
                     .absolute()
                     .top_0()
                     .left(px(lt.x))
-                    .right(px(12.))
+                    .right(px(12. + WIN_CTRL_W))
                     .h_full()
                     .flex()
                     .items_center()
@@ -651,7 +676,16 @@ impl CleanGitty {
                                 cx.notify()
                             })),
                     )
-                    .child(div().flex_1().min_w_0().flex().children(title))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .h_full()
+                            .flex()
+                            .items_center()
+                            .window_control_area(gpui::WindowControlArea::Drag)
+                            .children(title),
+                    )
                     .children(actions)
                     .child(
                         icon_button("toggle-right", "panel-right", t)
@@ -663,6 +697,28 @@ impl CleanGitty {
                             })),
                     ),
             )
+            .when(!cfg!(target_os = "macos"), |d| d.children(Self::caption_buttons(t)))
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    fn caption_buttons(t: &Theme) -> Option<AnyElement> {
+        use gpui::WindowControlArea as A;
+        Some(
+            div()
+                .absolute()
+                .top_0()
+                .right_0()
+                .h(px(TOP))
+                .flex()
+                .child(caption_button("win-min", "minus", A::Min, false, t))
+                .child(caption_button("win-max", "square", A::Max, false, t))
+                .child(caption_button("win-close", "x", A::Close, true, t))
+                .into_any_element(),
+        )
+    }
+    #[cfg(target_os = "macos")]
+    fn caption_buttons(_t: &Theme) -> Option<AnyElement> {
+        None
     }
 
     fn account_chip(&self, t: &Theme, idx: usize, cx: &mut Context<Self>) -> impl IntoElement {

@@ -18,6 +18,8 @@ macro_rules! icon {
 const ICONS: &[(&str, &str)] = &[
     ("icons/up.svg", icon!(r#"<path d="M12 20V5M5 11l7-7 7 7"/>"#)),
     ("icons/down.svg", icon!(r#"<path d="M12 4v15M5 13l7 7 7-7"/>"#)),
+    ("icons/minus.svg", icon!(r#"<path d="M5 12h14"/>"#)),
+    ("icons/square.svg", icon!(r#"<rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/>"#)),
     ("icons/plus.svg", icon!(r#"<path d="M12 4v16M4 12h16"/>"#)),
     ("icons/check.svg", icon!(r#"<path d="M4 12.5l5 5L20 6.5"/>"#)),
     ("icons/x.svg", icon!(r#"<path d="M5 5l14 14M19 5L5 19"/>"#)),
@@ -74,4 +76,5 @@ pub fn fonts() -> Vec<Cow<'static, [u8]>> {
 }
 
 /// The app icon, for the Dock while running from a bare binary.
+#[cfg(target_os = "macos")]
 pub const ICON_PNG: &[u8] = include_bytes!("../assets/icon-1024.png");
