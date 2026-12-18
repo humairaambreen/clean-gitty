@@ -48,14 +48,37 @@ jobs:
           sh scripts/bundle.sh
           sh scripts/dmg.sh "Clean-Gitty-${{ matrix.name }}.dmg"
 
+      # Code signing is what stops Windows SmartScreen saying "unknown publisher".
+      # It only runs when a certificate is stored in the repo secrets
+      # WINDOWS_CERT_PFX_BASE64 (the .pfx, base64) and WINDOWS_CERT_PASSWORD.
+      - name: Sign (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          CERT_B64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          CERT_PASS: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          if (-not $env:CERT_B64) { Write-Host "No signing certificate configured, shipping unsigned."; exit 0 }
+          [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\cert.pfx", [Convert]::FromBase64String($env:CERT_B64))
+          $signtool = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1).FullName
+          & $signtool sign /f "$env:RUNNER_TEMP\cert.pfx" /p $env:CERT_PASS /fd sha256 /tr http://timestamp.digicert.com /td sha256 /d "Clean Gitty" target/release/clean-gitty.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "SIGNTOOL=$signtool" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
       - name: Package (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
+        env:
+          CERT_PASS: ${{ secrets.WINDOWS_CERT_PASSWORD }}
         run: |
           Compress-Archive -Path target/release/clean-gitty.exe -DestinationPath "Clean-Gitty-${{ matrix.name }}.zip"
           $env:APP_VERSION = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" scripts/installer.iss
           Move-Item target/Clean-Gitty-windows-x64-setup.exe "Clean-Gitty-${{ matrix.name }}-setup.exe"
+          if ($env:SIGNTOOL) {
+            & $env:SIGNTOOL sign /f "$env:RUNNER_TEMP\cert.pfx" /p $env:CERT_PASS /fd sha256 /tr http://timestamp.digicert.com /td sha256 /d "Clean Gitty" "Clean-Gitty-${{ matrix.name }}-setup.exe"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
 
       - name: Package (Linux)
         if: runner.os == 'Linux'
