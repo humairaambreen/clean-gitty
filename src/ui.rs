@@ -541,8 +541,7 @@ impl Render for CleanGitty {
         let sheet = self.sheet.clone().map(|s| self.sheet_view(s, &t, window, cx).into_any_element());
         let toast = self.toast_view(&t).map(|e| e.into_any_element());
 
-        let flash = self.flash.is_some_and(|t| t.elapsed().as_secs_f32() < 0.3);
-        let animating = self.left.moving() || self.right.moving() || self.pop.moving() || flash;
+        let animating = self.left.moving() || self.right.moving() || self.pop.moving();
         let flowing = self.snap().is_some_and(|s| s.is_repo) && window.is_window_active() && !cx.reduce_motion();
         if animating || flowing {
             window.request_animation_frame();
@@ -568,7 +567,6 @@ impl Render for CleanGitty {
             .children(pop)
             .children(sheet)
             .children(toast)
-            .when(flash, |d| d.child(div().absolute().top_0().left_0().size_full().bg(gpui::rgb(0xff00ff))))
     }
 }
 
@@ -1856,7 +1854,6 @@ impl CleanGitty {
             .collect();
         let content = div()
             .id("activity-scroll")
-            .track_scroll(&self.panel_scroll)
             .size_full()
             .overflow_y_scroll()
             .p_4()

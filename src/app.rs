@@ -91,7 +91,6 @@ pub struct CleanGitty {
     pub map_born: Instant,
     pub map_scroll: ScrollHandle,
     pub page_scroll: ScrollHandle,
-    pub panel_scroll: ScrollHandle,
     /// A save or branch the person asked to see on the map, and when.
     pub find: Option<(Focus, Instant)>,
     pub find_pending: bool,
@@ -101,7 +100,6 @@ pub struct CleanGitty {
     pub more: HashSet<String>,
     lists_at: Option<(PathBuf, Instant)>,
     /// Demo mode: a marker frame painted when the scripted tour starts.
-    pub flash: Option<Instant>,
     pub comments: HashMap<(PathBuf, u64), Vec<github::Comment>>,
     pub repo_labels: HashMap<PathBuf, Vec<(String, String)>>,
     pub label_edit: bool,
@@ -219,14 +217,12 @@ impl CleanGitty {
             map_born: Instant::now(),
             map_scroll: ScrollHandle::new(),
             page_scroll: ScrollHandle::new(),
-            panel_scroll: ScrollHandle::new(),
             find: None,
             find_pending: false,
             pulls: HashMap::new(),
             issues: HashMap::new(),
             more: HashSet::new(),
             lists_at: None,
-            flash: None,
             comments: HashMap::new(),
             repo_labels: HashMap::new(),
             label_edit: false,
@@ -248,10 +244,6 @@ impl CleanGitty {
         if let Ok(v) = std::env::var("CLEAN_GITTY_OPEN") {
             this.left = Morph::new(v.contains("left"));
             this.right = Morph::new(v.contains("right"));
-        }
-        if store::demo_dir().is_some() {
-            this.demo_seed();
-            this.demo_play(window, cx);
         }
         this.load_tokens(cx);
         for i in 0..this.projects.len() {
@@ -330,10 +322,7 @@ impl CleanGitty {
                 if let Some(p) = this.projects.iter_mut().find(|p| p.path == path) {
                     p.loading = false;
                     match snap {
-                        Ok(mut s) => {
-                            if store::demo_dir().is_some() {
-                                s.github = Some(("lumen-labs".into(), "lumen".into()));
-                            }
+                        Ok(s) => {
                             p.snap = Some(s);
                             p.error = None;
                         }
@@ -359,9 +348,6 @@ impl CleanGitty {
 
     /// Fetch pull requests and issues for the project on screen.
     pub fn load_lists(&mut self, cx: &mut Context<Self>) {
-        if store::demo_dir().is_some() {
-            return;
-        }
         let Some((owner, repo, token, path)) = self.repo_ctx() else { return };
         self.lists_at = Some((path.clone(), Instant::now()));
         {
@@ -392,9 +378,6 @@ impl CleanGitty {
     }
 
     pub fn load_comments(&mut self, number: u64, cx: &mut Context<Self>) {
-        if store::demo_dir().is_some() {
-            return;
-        }
         let Some((owner, repo, token, path)) = self.repo_ctx() else { return };
         cx.spawn(async move |this, cx| {
             let found = cx.background_executor().spawn(async move { github::list_comments(&owner, &repo, number, token.as_deref()) }).await;
@@ -428,13 +411,8 @@ impl CleanGitty {
         if text.trim().is_empty() {
             return;
         }
-        let Some((owner, repo, token, path)) = self.repo_ctx() else { return };
+        let Some((owner, repo, token, _)) = self.repo_ctx() else { return };
         self.comment_input.update(cx, |c, cx| c.set_text("", cx));
-        if store::demo_dir().is_some() {
-            self.comments.entry((path, number)).or_default().push(github::Comment { author: "nova-reyes".into(), body: text.trim().to_string(), time: crate::demo::unix_now() });
-            cx.notify();
-            return;
-        }
         cx.spawn(async move |this, cx| {
             let r = cx.background_executor().spawn(async move { github::add_comment(&owner, &repo, number, text.trim(), token.as_deref()) }).await;
             this.update(cx, |this, cx| match r {
@@ -455,10 +433,6 @@ impl CleanGitty {
             i.state = if open { "open".into() } else { "closed".into() };
         }
         cx.notify();
-        if store::demo_dir().is_some() {
-            self.show_toast(if open { format!("Issue #{number} reopened.") } else { format!("Issue #{number} closed.") }, ToastKind::Good, cx);
-            return;
-        }
         cx.spawn(async move |this, cx| {
             let r = cx.background_executor().spawn(async move { github::set_issue_open(&owner, &repo, number, open, token.as_deref()) }).await;
             this.update(cx, |this, cx| {
@@ -506,9 +480,6 @@ impl CleanGitty {
         }
         let names: Vec<String> = issue.labels.iter().map(|l| l.0.clone()).collect();
         cx.notify();
-        if store::demo_dir().is_some() {
-            return;
-        }
         cx.spawn(async move |this, cx| {
             let r = cx.background_executor().spawn(async move { github::set_labels(&owner, &repo, number, &names, token.as_deref()) }).await;
             this.update(cx, |this, cx| {
@@ -529,9 +500,6 @@ impl CleanGitty {
         done: impl FnOnce(&mut Self, anyhow::Result<T>, &mut Context<Self>) + 'static,
         cx: &mut Context<Self>,
     ) {
-        if store::demo_dir().is_some() {
-            return;
-        }
         let Some((owner, repo, token, _)) = self.repo_ctx() else {
             self.show_toast("This project isn't on GitHub.", ToastKind::Info, cx);
             return;
@@ -629,15 +597,6 @@ impl CleanGitty {
             return;
         }
         self.confirm = None;
-        if store::demo_dir().is_some() {
-            if let Some((_, _, _, path)) = self.repo_ctx() {
-                if let Some(p) = self.pulls.get_mut(&path).and_then(|v| v.iter_mut().find(|p| p.number == number)) {
-                    p.state = "merged".into();
-                }
-            }
-            self.show_toast(format!("Pull request #{number} merged."), ToastKind::Good, cx);
-            return;
-        }
         self.gh(
             move |o, r, t| github::merge_pull(&o, &r, number, method, t.as_deref()),
             move |this, r, cx| {
@@ -678,10 +637,6 @@ impl CleanGitty {
             return;
         }
         self.comment_input.update(cx, |c, cx| c.set_text("", cx));
-        if store::demo_dir().is_some() {
-            self.show_toast(if event == "APPROVE" { "Approved." } else { "Review sent." }, ToastKind::Good, cx);
-            return;
-        }
         self.gh(
             move |o, r, t| github::review_pull(&o, &r, number, event, &body, t.as_deref()),
             move |this, r, cx| {
@@ -708,16 +663,9 @@ impl CleanGitty {
             return;
         }
         let body = self.issue_body.read(cx).text();
-        let Some((owner, repo, token, path)) = self.repo_ctx() else { return };
+        let Some((owner, repo, token, _)) = self.repo_ctx() else { return };
         self.sheet = None;
         cx.notify();
-        if store::demo_dir().is_some() {
-            let list = self.issues.entry(path).or_default();
-            let n = list.iter().map(|i| i.number).max().unwrap_or(40) + 1;
-            list.insert(0, github::Issue { number: n, title: title.trim().to_string(), body: body.trim().to_string(), author: "nova-reyes".into(), state: "open".into(), labels: vec![], assignees: vec![], comments: 0, updated: crate::demo::unix_now(), url: String::new() });
-            self.show_toast(format!("Issue #{n} created."), ToastKind::Good, cx);
-            return;
-        }
         cx.spawn(async move |this, cx| {
             let r = cx.background_executor().spawn(async move { github::create_issue(&owner, &repo, title.trim(), body.trim(), token.as_deref()) }).await;
             this.update(cx, |this, cx| {
@@ -758,9 +706,6 @@ impl CleanGitty {
                 self.ensure_avatar(&login, cx);
                 continue;
             }
-            if store::demo_dir().is_some() {
-                continue;
-            }
             let Some((owner, repo)) = snap.github.clone() else { continue };
             if self.lookups.contains(&email) || self.lookups.len() > 200 || sha.is_empty() {
                 continue;
@@ -798,9 +743,6 @@ impl CleanGitty {
     }
 
     pub fn ensure_avatar(&mut self, login: &str, cx: &mut Context<Self>) {
-        if store::demo_dir().is_some() {
-            return;
-        }
         let key = login.to_lowercase();
         if self.avatars.contains_key(&key) {
             return;

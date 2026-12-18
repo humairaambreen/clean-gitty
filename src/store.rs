@@ -50,22 +50,11 @@ pub fn dirs() -> Option<directories::ProjectDirs> {
     directories::ProjectDirs::from("dev", "CleanGitty", "Clean Gitty")
 }
 
-/// Demo mode (used to film the app): everything lives in this folder and nothing touches the network.
-pub fn demo_dir() -> Option<PathBuf> {
-    std::env::var_os("CLEAN_GITTY_DEMO").map(PathBuf::from)
-}
-
 pub fn config_file() -> Option<PathBuf> {
-    if let Some(d) = demo_dir() {
-        return Some(d.join("config").join("settings.json"));
-    }
     dirs().map(|d| d.config_dir().join("settings.json"))
 }
 
 pub fn cache_dir() -> PathBuf {
-    if let Some(d) = demo_dir() {
-        return d.join("cache");
-    }
     dirs()
         .map(|d| d.cache_dir().to_path_buf())
         .unwrap_or_else(|| std::env::temp_dir().join("clean-gitty"))

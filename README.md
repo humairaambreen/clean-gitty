@@ -132,17 +132,6 @@ cargo run --release
 - Windows: MSVC toolchain.
 - Linux: the usual GPUI packages (Vulkan, Wayland/X11, libxkbcommon, fontconfig).
 
-### Demo mode
-
-`tools/make_demo.py` builds a fake repository with fake people. The app can run against it, which is how the video was made:
-
-```sh
-python3 tools/make_demo.py /tmp/cg-demo
-CLEAN_GITTY_DEMO=/tmp/cg-demo ./target/release/clean-gitty
-```
-
-Demo mode makes no network calls and keeps its settings inside that folder.
-
 ### Blur
 
 Upstream GPUI can only blur the desktop behind the whole window. Blur for panels inside the window comes from [sonorahq/gpui](https://github.com/sonorahq/gpui), a fork with the same 0.3.0 API plus `backdrop_blur`. `Cargo.toml` pins one commit under `[patch.crates-io]`. Delete that block to use upstream GPUI; panels then render as solid glass.
@@ -163,8 +152,6 @@ src/
   store.rs    settings and tokens
   theme.rs    palettes
   assets.rs   icons, logo, fonts
-  demo.rs     scripted demo mode
-tools/        demo repo generator and the scripts behind the video
 ```
 
 Fonts are Geist and Geist Mono by Vercel, under the SIL Open Font License (`assets/fonts/OFL.txt`).

@@ -1,7 +1,6 @@
 //! Clean Gitty — a calm, clear GitHub app.
 
 mod app;
-mod demo;
 mod assets;
 mod git;
 mod github;
@@ -38,8 +37,7 @@ fn main() {
         cx.bind_keys([KeyBinding::new("ctrl-q", Quit, None)]);
         cx.set_menus(vec![Menu { name: "Clean Gitty".into(), items: vec![MenuItem::action("Quit Clean Gitty", Quit)], disabled: false }]);
 
-        let demo = store::demo_dir().is_some();
-        let bounds = if demo { Bounds::new(point(px(60.), px(60.)), size(px(1280.), px(720.))) } else { Bounds::centered(None, size(px(1380.), px(860.)), cx) };
+        let bounds = Bounds::centered(None, size(px(1380.), px(860.)), cx);
         cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -48,8 +46,8 @@ fn main() {
                     appears_transparent: true,
                     traffic_light_position: Some(point(px(16.), px(18.))),
                 }),
-                window_background: if demo { WindowBackgroundAppearance::Opaque } else { WindowBackgroundAppearance::Blurred },
-                window_min_size: Some(if demo { size(px(900.), px(500.)) } else { size(px(1080.), px(680.)) }),
+                window_background: WindowBackgroundAppearance::Blurred,
+                window_min_size: Some(size(px(1080.), px(680.))),
                 app_id: Some("dev.cleangitty.app".into()),
                 ..Default::default()
             },
