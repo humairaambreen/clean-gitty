@@ -3,7 +3,7 @@ name = "clean-gitty"
 version = "0.1.0"
 edition = "2024"
 description = "A calm, clear GitHub app."
-license = "MIT"
+license = "GPL-3.0-only"
 
 [dependencies]
 gpui = "=0.3.0"

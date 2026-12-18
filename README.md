@@ -158,4 +158,4 @@ Fonts are Geist and Geist Mono by Vercel, under the SIL Open Font License (`asse
 
 ## License
 
-MIT
+GPL-3.0. See [LICENSE](LICENSE).
